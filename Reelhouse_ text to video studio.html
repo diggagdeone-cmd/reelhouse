@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reelhouse: write it, cast it, watch it</title>
+<style>
+:root{--bg:#eceee8;--ink:#101418;--muted:#5d6670;--card:#fff;--line:#c9cfc4;--acc:#2a38e8;--accink:#fff;--spot:#f4c430;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1118;--ink:#eef0f5;--muted:#9aa3b2;--card:#171b25;--line:#2a3040;--acc:#7b86ff;--accink:#0e1118;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1118;--ink:#eef0f5;--muted:#9aa3b2;--card:#171b25;--line:#2a3040;--acc:#7b86ff;--accink:#0e1118;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-weight:700;letter-spacing:-.01em;margin:0}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding:18px 24px;border-bottom:1px solid var(--line)}
+.logo{font:700 26px "Palatino Linotype",Palatino,Georgia,serif;display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:22px;border-radius:50% 50% 50% 4px;background:var(--acc);display:inline-block;position:relative}
+.logo i:after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--spot)}
+nav{display:flex;gap:6px;margin-left:auto}
+nav button{border:0;background:none;color:var(--muted);font:inherit;padding:8px 16px;border-radius:99px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--spot);outline-offset:2px}
+main{max-width:980px;margin:0 auto;padding:28px 24px 60px}
+.sub{color:var(--muted);max-width:60ch;margin:6px 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px 6px 18px 18px;padding:10px 10px 0;text-align:left;cursor:default;overflow:hidden}
+.card:nth-child(odd){transform:rotate(-.6deg)}.card:nth-child(even){transform:rotate(.5deg)}
+.card svg{width:100%;height:auto;display:block;border-radius:4px}
+.tab{background:var(--spot);color:#101418;margin:10px -10px 0;padding:8px 12px;font-weight:700;font-family:"Palatino Linotype",Palatino,Georgia,serif}
+.card small{display:block;color:var(--muted);padding:6px 2px 10px;font-size:12px;line-height:1.3;min-height:34px}
+.x{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;opacity:0;transition:opacity .15s}
+.card:hover .x,.x:focus-visible{opacity:1}
+.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:230px;border:2px dashed var(--acc);background:none;color:var(--acc);font:700 17px "Palatino Linotype",Palatino,Georgia,serif;cursor:pointer;border-radius:18px;transform:none!important}
+.add span{width:54px;height:54px;border-radius:50%;background:var(--acc);color:var(--accink);display:grid;place-items:center;font:300 34px/1 system-ui}
+.btn{border:0;border-radius:99px;padding:11px 22px;font:600 15px system-ui;cursor:pointer;background:var(--acc);color:var(--accink)}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{resize:vertical;min-height:120px}
+.scrim{position:fixed;inset:0;background:rgba(10,12,18,.62);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg{background:var(--bg);border-radius:22px;padding:26px;width:min(440px,100%);max-height:92vh;overflow:auto;transition:width .25s}
+.dlg.wide{width:min(720px,100%)}
+.dlg h3{font-size:24px;margin-bottom:6px}.dlg p{color:var(--muted);margin:0 0 16px}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:minmax(0,230px) 1fr;gap:22px}
+@media(max-width:620px){.split{grid-template-columns:1fr}header{padding:14px 16px}main{padding:22px 16px 50px}}
+.pv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.pv svg{width:100%;display:block;border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip:hover{border-color:var(--acc)}
+.busy{display:grid;place-items:center;min-height:260px;color:var(--muted);gap:14px;text-align:center}
+.spin{width:38px;height:38px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--acc);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.mouth{transform-box:fill-box;transform-origin:center}
+.talk .mouth{animation:tk .38s infinite alternate ease-in-out}
+@keyframes tk{from{transform:scaleY(.35)}to{transform:scaleY(1.8)}}
+@media(prefers-reduced-motion:reduce){.talk .mouth,.spin{animation:none}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);padding:8px 16px;font:inherit;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scene{display:grid;grid-template-columns:200px 1fr;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+@media(max-width:620px){.scene{grid-template-columns:1fr}}
+.frame{aspect-ratio:16/9;border-radius:8px;background:linear-gradient(160deg,#25304d,#0e1118);display:flex;align-items:flex-end;justify-content:center;gap:4px;position:relative;overflow:hidden}
+.frame svg{height:88%;width:auto;border-radius:50% 50% 0 0}
+.badge{position:absolute;top:6px;left:6px;background:var(--spot);color:#101418;font:700 11px system-ui;padding:2px 7px;border-radius:99px}
+.scene .t{font-size:13px;color:var(--muted);margin-bottom:4px}
+.lib{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.lib h3{font-size:19px}.lib .meta{color:var(--muted);font-size:13px;margin:2px 0 10px}
+.ver{font-size:14px;margin:4px 0;padding-left:12px;border-left:3px solid var(--spot)}
+.note{color:var(--muted);font-size:13px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+.empty{padding:34px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);text-align:center}
+</style></head><body>
+<header><div class="logo"><i></i>Reelhouse</div>
+<nav role="tablist"><button role="tab" data-t="cast">Cast and faces</button><button role="tab" data-t="script">Script</button><button role="tab" data-t="lib">Library</button></nav></header>
+<main id="app"></main><div id="dlg"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={chars:[],videos:[],style:'cartoon'},tab='cast',draft=null,script='';
+try{const r=localStorage.getItem('rh1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem('rh1',JSON.stringify(S))}catch(e){}};
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const pick=(a,h)=>a[h%a.length];
+function face(desc,name,seed,style,talk){
+ const d=desc.toLowerCase(),h=hash(name+seed);
+ const skin=/pale|fair|light/.test(d)?'#f2d3bb':/dark|ebony|deep/.test(d)?'#7b4a2d':/tan|olive|medium|brown skin/.test(d)?'#c28a5c':pick(['#f2d3bb','#e3b48a','#c28a5c','#8d5a3a'],h);
+ const hc=/black/.test(d)?'#1b1512':/blond/.test(d)?'#e0b455':/red|ginger/.test(d)?'#a8421f':/gr[ae]y|silver|white|older|elder/.test(d)?'#cfcfcf':/brown/.test(d)?'#5a3822':pick(['#1b1512','#5a3822','#a8421f','#e0b455'],h>>3);
+ const bald=/bald/.test(d),curly=/curl|afro/.test(d),long=/long/.test(d),gl=/glass/.test(d),beard=/beard|stubble/.test(d),lash=/lash/.test(d),smile=/smil|happy|cheer/.test(d),old=/old|elder|wrinkle|aged/.test(d);
+ const bg=`hsl(${h%360} 45% ${style==='real'?40:76}%)`,shirt=`hsl(${(h>>5)%360} 40% 42%)`,ex=21+(h%5),ey=96+((h>>2)%4),ol=style==='cartoon'?'stroke="#101418" stroke-width="2.5"':'';
+ let s=`<svg viewBox="0 0 200 220" class="${talk?'talk':''}" role="img" aria-label="Portrait of ${esc(name)}"><rect width="200" height="220" fill="${bg}"/>`;
+ if(long)s+=`<path d="M44 100Q38 195 70 205H130Q162 195 156 100Z" fill="${hc}"/>`;
+ s+=`<path d="M30 220Q36 170 100 166Q164 170 170 220Z" fill="${shirt}"/><rect x="86" y="138" width="28" height="34" rx="8" fill="${skin}"/><circle cx="50" cy="104" r="8" fill="${skin}" ${ol}/><circle cx="150" cy="104" r="8" fill="${skin}" ${ol}/><ellipse cx="100" cy="100" rx="50" ry="60" fill="${skin}" ${ol}/>`;
+ if(!bald){if(curly)s+=[[52,80],[60,56],[80,42],[100,38],[120,42],[140,56],[148,80]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="17" fill="${hc}"/>`).join('');else s+=`<path d="M47 100Q42 36 100 34Q158 36 153 100Q142 66 100 66Q58 66 47 100Z" fill="${hc}"/>`}
+ [-1,1].forEach(k=>{const x=100+k*ex;s+=`<ellipse cx="${x}" cy="${ey}" rx="7" ry="5" fill="#fff"/><circle cx="${x}" cy="${ey}" r="3.2" fill="#1b1512"/><path d="M${x-9} ${ey-12}Q${x} ${ey-17} ${x+9} ${ey-12}" stroke="${hc==='#cfcfcf'?'#9a9a9a':hc}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if(lash)s+=`<path d="M${x-8} ${ey-3}l-4-4M${x} ${ey-5}v-6M${x+8} ${ey-3}l4-4" stroke="#101418" stroke-width="2" stroke-linecap="round"/>`;
+  if(old)s+=`<path d="M${x-8} ${ey+9}q8 4 16 0" stroke="#00000033" stroke-width="2" fill="none"/>`;
+  if(gl)s+=`<circle cx="${x}" cy="${ey}" r="13" fill="rgba(255,255,255,.18)" stroke="#222" stroke-width="2.5"/>`});
+ if(gl)s+=`<path d="M${100-ex+13} ${ey}H${100+ex-13}" stroke="#222" stroke-width="2.5"/>`;
+ s+=`<path d="M100 104Q94 120 102 122" stroke="#00000044" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+ if(beard)s+=`<path d="M52 112Q56 168 100 172Q144 168 148 112Q130 134 100 130Q70 134 52 112Z" fill="${hc}"/>`;
+ if(style==='real')s+=`<circle cx="70" cy="122" r="9" fill="#e5707033"/><circle cx="130" cy="122" r="9" fill="#e5707033"/>`;
+ s+=`<ellipse class="mouth" cx="100" cy="144" rx="${smile?13:10}" ry="4.5" fill="#8a2f2f"/>${smile?'<path d="M84 138Q100 154 116 138" stroke="#8a2f2f" stroke-width="3" fill="none" stroke-linecap="round"/>':''}</svg>`;
+ return s}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+ const a=$('#app');
+ if(tab==='cast'){a.innerHTML=`<h2>Your cast</h2><p class="sub">Add every character your story needs. Each one is drawn from your description and keeps the same face in every scene and every video.</p><div class="grid">${S.chars.map(c=>`<div class="card">${face(c.desc,c.name,c.seed,c.style)}<button class="x" aria-label="Remove ${esc(c.name)}" data-del="${c.id}">×</button><div class="tab">${esc(c.name)}</div><small>${esc(c.desc.slice(0,60))}${c.desc.length>60?'…':''}</small></div>`).join('')}<button class="card add" id="add"><span>+</span>Add character</button></div>`;
+  $('#add').onclick=()=>{draft={step:1,name:'',desc:'',seed:0,busy:false};dlg()};
+  a.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.chars=S.chars.filter(c=>c.id!=b.dataset.del);save();render()})}
+ else if(tab==='script'){a.innerHTML=`<h2>Tell the story</h2><p class="sub">Write it the way you would tell it: dialogue, narration, actions, or a mix. One line per moment works best.</p>
+ <div class="bar">${S.chars.length?'Insert:':'Add characters first so they can appear in scenes.'}${S.chars.map(c=>`<button class="chip" data-ins="${esc(c.name)}">${esc(c.name)}</button>`).join('')}</div>
+ <textarea id="sc" rows="8" placeholder="John was going to the market.&#10;Mary: Where are you off to so early?&#10;John: The market. We are out of tomatoes.&#10;A car drifts left past them, kicking up dust.">${esc(script)}</textarea>
+ <div class="bar"><span class="seg"><button data-st="cartoon" aria-pressed="${S.style==='cartoon'}">Cartoon</button><button data-st="real" aria-pressed="${S.style==='real'}">Realistic</button></span><button class="btn" id="go">Generate video</button></div><div id="out"></div>
+ <p class="note">This preview draws faces and storyboards in your browser. The video model plugs in at the Generate step to render real footage. Exports will carry an AI-generated mark.</p>`;
+  $('#sc').oninput=e=>script=e.target.value;
+  a.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>{const t=$('#sc');t.value+=(t.value&&!t.value.endsWith('\n')?'\n':'')+b.dataset.ins+': ';script=t.value;t.focus()});
+  a.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{S.style=b.dataset.st;save();render()});
+  $('#go').onclick=gen}
+ else{a.innerHTML=`<h2>Library</h2><p class="sub">Every video you generate is kept here. Ask for a change and a new version is added beside the original.</p>${S.videos.length?S.videos.map(v=>`<div class="lib"><h3>${esc(v.title)}</h3><div class="meta">${v.lines.length} scenes, ${v.style==='real'?'realistic':'cartoon'}, ${esc(v.date)}</div>${v.vers.map((x,i)=>`<div class="ver">Version ${i+1}: ${esc(x)}</div>`).join('')}<details><summary>Show script</summary><pre style="white-space:pre-wrap;font:inherit;color:var(--muted)">${esc(v.lines.join('\n'))}</pre></details><div class="bar"><input type="text" placeholder="What should change? e.g. the car drifts right instead of left" data-n="${v.id}" style="flex:1;min-width:220px"><button class="btn" data-rg="${v.id}">Regenerate</button><button class="btn ghost" data-dv="${v.id}">Delete</button></div></div>`).join(''):'<div class="empty">No videos yet. Write a story on the Script tab and generate your first one.</div>'}`;
+  a.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{const v=S.videos.find(x=>x.id==b.dataset.rg),i=a.querySelector(`[data-n="${v.id}"]`);if(!i.value.trim())return i.focus();v.vers.push(i.value.trim());save();render()});
+  a.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{S.videos=S.videos.filter(x=>x.id!=b.dataset.dv);save();render()})}}
+function gen(){
+ const lines=script.split(/\n+/).map(l=>l.trim()).filter(Boolean);if(!lines.length){$('#sc').focus();return}
+ const re=n=>new RegExp('\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i');
+ $('#out').innerHTML='<h3 style="margin:18px 0 10px">Storyboard</h3>'+lines.map((l,i)=>{
+  const cs=S.chars.filter(c=>re(c.name).test(l)).slice(0,3),dia=/^[^:]{1,24}:/.test(l)||/["“]/.test(l);
+  return `<div class="scene"><div class="frame"><span class="badge">AI</span>${cs.map(c=>face(c.desc,c.name,c.seed,S.style,dia)).join('')}</div><div><div class="t">Scene ${i+1}, ${dia?'dialogue':'action or narration'}${cs.length?', with '+cs.map(c=>esc(c.name)).join(' and '):''}</div>${esc(l)}</div></div>`}).join('');
+ S.videos.unshift({id:Date.now(),title:lines[0].slice(0,50),lines,style:S.style,date:new Date().toLocaleDateString(),vers:['Original']});save();
+ $('#out').insertAdjacentHTML('beforeend','<p>Saved to your <a href="#" id="tolib">library</a>.</p>');$('#tolib').onclick=e=>{e.preventDefault();tab='lib';render()}}
+function dlg(){
+ const d=draft,el=$('#dlg');if(!d){el.innerHTML='';return}
+ let body='';
+ if(d.step===1)body=`<h3>Who is in your story?</h3><p>Start with a name. You will describe the face next.</p><input type="text" id="nm" placeholder="Name, e.g. Mary" value="${esc(d.name)}"><div class="row"><button class="btn ghost" id="cx">Cancel</button><button class="btn" id="n1">Continue</button></div>`;
+ else if(d.step===2)body=`<h3>What does ${esc(d.name)} look like?</h3><p>Describe the face: age, hair, skin, expression, anything that makes them recognisable.</p><textarea id="ds" placeholder="A woman in her thirties with long black hair, warm brown skin, glasses and a kind smile">${esc(d.desc)}</textarea><div class="row"><button class="btn ghost" id="bk">Back</button><button class="btn" id="n2">Generate face</button></div>`;
+ else if(d.busy)body=`<div class="busy"><div class="spin"></div><div>Drawing ${esc(d.name)}…</div></div>`;
+ else body=`<h3>Is this ${esc(d.name)}?</h3><p>Press the face to hear the mouth move. Add details or ask for another take.</p><div class="split"><div class="pv" id="pv">${face(d.desc,d.name,d.seed,S.style,true)}</div><div><div class="chips">${['lashes','glasses','beard','smiling','older','curly hair','long hair','bald'].map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join('')}</div><input type="text" id="tw" placeholder="Anything else? e.g. freckles, a scar, red lipstick"><div class="row" style="justify-content:flex-start"><button class="btn ghost" id="ad">Add detail</button><button class="btn ghost" id="rg">Try another</button></div></div></div><div class="row"><button class="btn ghost" id="bk2">Edit description</button><button class="btn" id="ok">Confirm ${esc(d.name)}</button></div>`;
+ el.innerHTML=`<div class="scrim" role="dialog" aria-modal="true"><div class="dlg ${d.step>1?'wide':''}">${body}</div></div>`;
+ const g=i=>$('#'+i),on=(i,f)=>g(i)&&(g(i).onclick=f),re=()=>{d.busy=true;dlg();setTimeout(()=>{d.busy=false;dlg()},1100)};
+ if(d.step===1){g('nm').focus();g('nm').onkeydown=e=>e.key==='Enter'&&g('n1').click();on('cx',()=>{draft=null;dlg()});on('n1',()=>{const v=g('nm').value.trim();if(!v)return g('nm').focus();d.name=v;d.step=2;dlg()})}
+ if(d.step===2){g('ds').focus();on('bk',()=>{d.step=1;dlg()});on('n2',()=>{d.desc=g('ds').value.trim()||'a friendly person';d.step=3;re()})}
+ if(d.step===3&&!d.busy){on('bk2',()=>{d.step=2;dlg()});on('rg',()=>{d.seed++;re()});on('ad',()=>{const v=g('tw').value.trim();if(!v)return g('tw').focus();d.desc+=', '+v;re()});
+  el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{d.desc+=', '+b.dataset.w;re()});
+  on('ok',()=>{S.chars.push({id:Date.now(),name:d.name,desc:d.desc,seed:d.seed,style:S.style});save();draft=null;dlg();render()})}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&draft){draft=null;dlg()}});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+render();
+</script></body></html>
